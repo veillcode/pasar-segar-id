@@ -1,11 +1,12 @@
-import { Link } from "@tanstack/react-router";
-import { Star, Plus } from "lucide-react";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { Star, Plus, ShoppingCart } from "lucide-react";
 import type { Product } from "@/lib/products";
 import { rupiah } from "@/lib/format";
 import { useStore } from "@/lib/store";
 
 export function ProductCard({ product, variant = "grid" }: { product: Product; variant?: "grid" | "row" }) {
   const add = useStore((s) => s.add);
+  const navigate = useNavigate();
 
   if (variant === "row") {
     return (
@@ -53,12 +54,21 @@ export function ProductCard({ product, variant = "grid" }: { product: Product; v
           <Star className="h-3 w-3 fill-accent text-accent" />
           {product.rating} ({product.reviews >= 1000 ? `${(product.reviews/1000).toFixed(1)}k` : product.reviews})
         </div>
-        <button
-          onClick={(e) => { e.preventDefault(); add(product.id); }}
-          className="mt-2 w-full bg-primary text-primary-foreground text-xs font-semibold py-2 rounded-lg flex items-center justify-center gap-1"
-        >
-          <Plus className="h-3.5 w-3.5" /> Keranjang
-        </button>
+        <div className="mt-2 flex gap-1.5">
+          <button
+            onClick={(e) => { e.preventDefault(); e.stopPropagation(); add(product.id); navigate({ to: "/checkout" }); }}
+            className="h-8 flex-1 bg-primary text-primary-foreground text-xs font-semibold rounded-sm flex items-center justify-center"
+          >
+            Beli
+          </button>
+          <button
+            aria-label={`Tambah ${product.name} ke keranjang`}
+            onClick={(e) => { e.preventDefault(); e.stopPropagation(); add(product.id); }}
+            className="h-8 w-8 shrink-0 bg-primary text-primary-foreground rounded-sm flex items-center justify-center"
+          >
+            <ShoppingCart className="h-4 w-4" strokeWidth={1.75} />
+          </button>
+        </div>
       </div>
     </Link>
   );
