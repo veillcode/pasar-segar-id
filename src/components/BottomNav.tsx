@@ -16,7 +16,7 @@ export function BottomNav() {
   const wishCount = useStore((s) => s.wishlist.length);
 
   return (
-    <nav className="sticky bottom-0 left-0 right-0 z-30 bg-white border-t border-border">
+    <nav className="fixed bottom-0 left-0 right-0 z-50 mx-auto w-full max-w-[430px] bg-white border-t border-border">
       <ul className="grid grid-cols-5 max-w-[430px] mx-auto">
         {tabs.map((t) => {
           const active = t.to === "/" ? pathname === "/" : pathname.startsWith(t.to);
