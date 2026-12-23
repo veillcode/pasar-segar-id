@@ -8,15 +8,26 @@ export interface CartItem {
   qty: number;
 }
 
+export interface DeliveryCoordinates {
+  lat: number;
+  lng: number;
+}
+
 interface State {
   items: CartItem[];
+  checkoutItems: CartItem[] | null;
   wishlist: string[];
+  deliveryAddress: string;
+  deliveryLandmark: string;
+  deliveryCoordinates: DeliveryCoordinates | null;
   shippingMethod: string;
   paymentMethod: "cod" | "transfer" | "qris" | "ewallet";
   lastOrderId?: string;
   lastOrderTotal?: number;
   lastOrderItems?: CartItem[];
   add: (id: string, qty?: number) => void;
+  selectForCheckout: (id: string, qty?: number) => void;
+  checkoutCart: () => void;
   remove: (id: string) => void;
   setQty: (id: string, qty: number) => void;
   clear: () => void;
@@ -24,13 +35,20 @@ interface State {
   setShipping: (m: string) => void;
   setPayment: (m: State["paymentMethod"]) => void;
   setLastOrder: (id: string, total: number, items: CartItem[]) => void;
+  setDeliveryAddress: (address: string) => void;
+  setDeliveryLandmark: (landmark: string) => void;
+  setDeliveryCoordinates: (coordinates: DeliveryCoordinates | null) => void;
 }
 
 export const useStore = create<State>()(
   persist(
     (set) => ({
       items: [],
+      checkoutItems: null,
       wishlist: [],
+      deliveryAddress: "Jl. Melati No.15, Depok, Jawa Barat",
+      deliveryLandmark: "",
+      deliveryCoordinates: null,
       shippingMethod: "instan",
       paymentMethod: "qris",
       add: (id, qty = 1) =>
@@ -41,6 +59,8 @@ export const useStore = create<State>()(
           }
           return { items: [...s.items, { productId: id, qty }] };
         }),
+      selectForCheckout: (id, qty = 1) => set({ checkoutItems: [{ productId: id, qty }] }),
+      checkoutCart: () => set({ checkoutItems: null }),
       remove: (id) => set((s) => ({ items: s.items.filter((i) => i.productId !== id) })),
       setQty: (id, qty) =>
         set((s) => ({
@@ -48,7 +68,7 @@ export const useStore = create<State>()(
             ? s.items.filter((i) => i.productId !== id)
             : s.items.map((i) => i.productId === id ? { ...i, qty } : i),
         })),
-      clear: () => set({ items: [] }),
+      clear: () => set({ items: [], checkoutItems: null }),
       toggleWish: (id) =>
         set((s) => ({
           wishlist: s.wishlist.includes(id)
@@ -58,13 +78,18 @@ export const useStore = create<State>()(
       setShipping: (m) => set({ shippingMethod: m }),
       setPayment: (m) => set({ paymentMethod: m }),
       setLastOrder: (id, total, items) => set({ lastOrderId: id, lastOrderTotal: total, lastOrderItems: items }),
+      setDeliveryAddress: (deliveryAddress) => set({ deliveryAddress }),
+      setDeliveryLandmark: (deliveryLandmark) => set({ deliveryLandmark }),
+      setDeliveryCoordinates: (deliveryCoordinates) => set({ deliveryCoordinates }),
     }),
     { name: "pasar-segar-store" },
   ),
 );
 
-export const useCartDetails = () => {
-  const items = useStore((s) => s.items);
+export const useCartDetails = (useCheckoutSelection = true) => {
+  const cartItems = useStore((s) => s.items);
+  const checkoutItems = useStore((s) => s.checkoutItems);
+  const items = useCheckoutSelection ? (checkoutItems ?? cartItems) : cartItems;
   const overrides = useCatalog((s) => s.overrides);
   const detailed = items
     .map((i) => {

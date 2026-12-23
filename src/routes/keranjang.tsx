@@ -11,9 +11,10 @@ export const Route = createFileRoute("/keranjang")({
 });
 
 function KeranjangPage() {
-  const { items, subtotal, count } = useCartDetails();
+  const { items, subtotal, count } = useCartDetails(false);
   const setQty = useStore((s) => s.setQty);
   const remove = useStore((s) => s.remove);
+  const checkoutCart = useStore((s) => s.checkoutCart);
   const shipping = useStore((s) => s.shippingMethod);
   const shippingMap = useShippingMap();
   const ongkir = shippingMap[shipping]?.price ?? 0;
@@ -97,7 +98,7 @@ function KeranjangPage() {
           </div>
 
           <div className="sticky bottom-0 bg-background pt-3 px-4 pb-3 mt-auto">
-            <Link to="/checkout" className="block w-full bg-primary text-primary-foreground text-center font-semibold py-3.5 rounded-xl">
+            <Link to="/checkout" onClick={checkoutCart} className="block w-full bg-primary text-primary-foreground text-center font-semibold py-3.5 rounded-xl">
               Checkout ({count})
             </Link>
           </div>

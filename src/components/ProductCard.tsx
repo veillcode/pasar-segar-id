@@ -6,6 +6,7 @@ import { useStore } from "@/lib/store";
 
 export function ProductCard({ product, variant = "grid" }: { product: Product; variant?: "grid" | "row" }) {
   const add = useStore((s) => s.add);
+  const selectForCheckout = useStore((s) => s.selectForCheckout);
   const navigate = useNavigate();
 
   if (variant === "row") {
@@ -56,7 +57,7 @@ export function ProductCard({ product, variant = "grid" }: { product: Product; v
         </div>
         <div className="mt-2 flex gap-1.5">
           <button
-            onClick={(e) => { e.preventDefault(); e.stopPropagation(); add(product.id); navigate({ to: "/checkout" }); }}
+            onClick={(e) => { e.preventDefault(); e.stopPropagation(); selectForCheckout(product.id); navigate({ to: "/checkout" }); }}
             className="h-8 flex-1 bg-primary text-primary-foreground text-xs font-semibold rounded-sm flex items-center justify-center"
           >
             Beli
